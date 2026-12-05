@@ -3,7 +3,7 @@
   "short_name": "TipTop",
   "description": "Mon carnet d'envies : lieux adorés, à refaire ou à découvrir.",
   "lang": "fr",
-  "start_url": "./?launch",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#2340d9",
