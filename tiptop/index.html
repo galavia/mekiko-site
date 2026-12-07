@@ -76,6 +76,43 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip[aria-pressed=true] small{color:inherit;opacity:.7}
 </style>
+<style>
+.pad{max-width:1240px;margin:18px auto 0;padding:0 max(5vw,16px)}
+.note{background:#fff7c7;color:#2b2610;border-radius:16px;box-shadow:0 1px 0 #ecdf9a,0 10px 24px -16px rgba(60,50,0,.5);overflow:hidden;
+ background-image:repeating-linear-gradient(transparent 0 43px,#efe3a3 43px 44px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note{background-color:#2e2a12;color:#f6eec2;box-shadow:none;background-image:repeating-linear-gradient(transparent 0 43px,#443d18 43px 44px)}}
+:root[data-theme=dark] .note{background-color:#2e2a12;color:#f6eec2;box-shadow:none;background-image:repeating-linear-gradient(transparent 0 43px,#443d18 43px 44px)}
+.nh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--yel);color:#2b2610;padding:0 16px;min-height:52px;font-weight:800;font-size:18px;text-align:left}
+.nh svg{flex:none}.nh .n{margin-left:auto;font-size:14px;font-weight:700;opacity:.75}
+.nh .ch{transition:transform .15s}.note.shut .ch{transform:rotate(-90deg)}
+.nb{padding:6px 16px 12px}.note.shut .nb{display:none}
+.na{display:flex;gap:8px;padding:6px 0 8px}
+.na input{flex:1;height:44px;border:0;border-bottom:2px solid currentColor;background:transparent;font-size:17px;padding:0 2px;color:inherit}
+.na input::placeholder{color:inherit;opacity:.55}
+.na button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--cor);color:#fff;font-size:24px;line-height:1}
+.nl{list-style:none;margin:0;padding:0}
+.nl li{display:flex;align-items:center;gap:6px;min-height:44px}
+.nl label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:17px;overflow-wrap:anywhere}
+.nl input{width:22px;height:22px;accent-color:var(--cor);flex:none}
+.nl li.dn label{text-decoration:line-through;opacity:.5}
+.nl .x{flex:none;width:40px;height:40px;border:0;background:none;color:inherit;opacity:.45;font-size:22px}
+.nl .x:hover{opacity:1}
+.nf{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.nf button{min-height:40px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;padding:0 14px;font-weight:700;font-size:14px;opacity:.8}
+.nf button[hidden]{display:none}
+.ne{margin:4px 0 8px;opacity:.65;font-size:15px}
+</style>
+<section class="pad" aria-label="Liste de courses">
+ <div class="note" id="note">
+  <button class="nh" id="nh" aria-expanded="true" aria-controls="nb"><svg class="ch" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Liste de courses<span class="n" id="nCount"></span></button>
+  <div class="nb" id="nb">
+   <form class="na" id="nForm"><input id="nIn" placeholder="Ajouter : lait, ampoules, colle à bois…" aria-label="Nouvel article" autocomplete="off" enterkeyhint="done"><button aria-label="Ajouter l'article">+</button></form>
+   <ul class="nl" id="nList"></ul>
+   <div class="nf"><button type="button" id="nClear">Retirer les cochés</button><button type="button" id="nCopy">Copier la liste</button></div>
+  </div>
+ </div>
+</section>
+
 <section class="tools" aria-label="Filtres">
  <div class="search">
   <input id="q" type="search" placeholder="Chercher un nom, une ville, une note…" aria-label="Rechercher">
@@ -184,7 +221,7 @@ const CATS=[
  ["musee","Musée / expo","#2340d9"],["chateau","Château / patrimoine","#7a4bd1"],["balade","Balade / nature","#1f9a62"],
  ["restau","Restaurant","#ff5a3c"],["bar","Bar / boîte","#d1286e"],["concert","Concert","#e08a00"],
  ["theatre","Théâtre / spectacle","#b8326a"],["film","Film / série","#3b3f5c"],["livre","Livre","#00839b"],
- ["courses","Courses / boutique","#6b7a00"],["brico","Bricolage / déco","#9a5b2c"],["autre","Autre","#6d7192"]];
+ ["brico","Bricolage / déco","#9a5b2c"],["autre","Autre","#6d7192"]];
 const CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
 const STAT={envie:"À découvrir",adore:"Adoré",refaire:"À refaire"};
 const SAMPLE=[
@@ -210,15 +247,45 @@ function syncLine(){
  const d=b?new Date(b).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"";
  setSync(`Enregistré sur cet appareil. ${b?"Dernière sauvegarde : "+d+".":"Pense à faire une sauvegarde de temps en temps."}`)}
 async function initStore(){
- items=local.load();render();syncLine();
+ items=local.load().map(i=>i.cat==="courses"?Object.assign({},i,{cat:"autre"}):i);render();syncLine();
  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
 }
+
+/* ---- liste de courses ---- */
+const LC=LS+"-courses";
+let courses=[];try{courses=JSON.parse(localStorage.getItem(LC)||"[]")}catch(e){}
+const saveC=()=>{try{localStorage.setItem(LC,JSON.stringify(courses))}catch(e){}};
+function renderC(){
+ const todo=courses.filter(c=>!c.done),done=courses.filter(c=>c.done);
+ $("#nCount").textContent=todo.length?`${todo.length} article${todo.length>1?"s":""}`:"vide";
+ $("#nList").innerHTML=courses.length?[...todo,...done].map(c=>`<li class="${c.done?"dn":""}" data-id="${esc(c.id)}"><label><input type="checkbox" ${c.done?"checked":""}><span>${esc(c.t)}</span></label><button class="x" type="button" aria-label="Supprimer ${esc(c.t)}">×</button></li>`).join(""):`<li class="ne">Rien à acheter pour l'instant.</li>`;
+ $("#nClear").hidden=!done.length;$("#nCopy").hidden=!todo.length;
+}
+let shut=false;try{shut=localStorage.getItem(LC+"-shut")==="1"}catch(e){}
+function setShut(v){shut=v;$("#note").classList.toggle("shut",v);$("#nh").setAttribute("aria-expanded",String(!v));try{localStorage.setItem(LC+"-shut",v?"1":"0")}catch(e){}}
+setShut(shut);
+$("#nh").addEventListener("click",()=>{setShut(!shut);if(!shut)$("#nIn").focus()});
+$("#nForm").addEventListener("submit",e=>{
+ e.preventDefault();const v=$("#nIn").value;
+ const lines=v.split(/\n|,(?![^(]*\))/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length)return;
+ lines.forEach((t,k)=>courses.unshift({id:"c"+Date.now().toString(36)+k+Math.random().toString(36).slice(2,5),t,done:false}));
+ $("#nIn").value="";saveC();renderC();$("#nIn").focus();
+});
+$("#nIn").addEventListener("paste",e=>{const t=(e.clipboardData||{}).getData?.("text")||"";if(t.includes("\n")){e.preventDefault();$("#nIn").value=t;$("#nForm").requestSubmit()}});
+$("#nList").addEventListener("change",e=>{const li=e.target.closest("li");const c=courses.find(x=>x.id===li?.dataset.id);if(c){c.done=e.target.checked;saveC();renderC()}});
+$("#nList").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;const id=b.closest("li").dataset.id;courses=courses.filter(x=>x.id!==id);saveC();renderC()});
+$("#nClear").addEventListener("click",()=>{const old=courses;courses=courses.filter(c=>!c.done);saveC();renderC();lastC=old;toast("Articles cochés retirés",true,"c")});
+$("#nCopy").addEventListener("click",async()=>{const t=courses.filter(c=>!c.done).map(c=>"- "+c.t).join("\n");
+ try{await navigator.clipboard.writeText(t);toast("Liste copiée",false)}catch(e){toast("Copie impossible sur cet appareil",false)}});
+let lastC=null;
+renderC();
 
 /* ---- sauvegarde / restauration ---- */
 async function exportData(){
  const day=new Date();const p=n=>String(n).padStart(2,"0");
  const name=`TipTop sauvegarde ${day.getFullYear()}-${p(day.getMonth()+1)}-${p(day.getDate())}.json`;
- const blob=new Blob([JSON.stringify({app:"TipTop",version:1,exported:Date.now(),items},null,1)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"TipTop",version:1,exported:Date.now(),items,courses},null,1)],{type:"application/json"});
  const file=new File([blob],name,{type:"application/json"});
  try{
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Sauvegarde TipTop"})}
@@ -231,12 +298,13 @@ async function importData(f){
  try{
   const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.items;
   if(!Array.isArray(arr))throw 0;
-  const ok=arr.filter(x=>x&&typeof x.title==="string"&&x.id).map(x=>({id:String(x.id),title:String(x.title),cat:CAT[x.cat]?x.cat:"autre",
+  const ok=(arr||[]).filter(x=>x&&typeof x.title==="string"&&x.id).map(x=>({id:String(x.id),title:String(x.title),cat:CAT[x.cat]?x.cat:"autre",
    city:String(x.city||""),status:STAT[x.status]?x.status:"envie",rating:Math.max(0,Math.min(5,+x.rating||0)),who:String(x.who||""),
    date:String(x.date||""),link:String(x.link||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
   const byId=new Map(items.map(i=>[i.id,i]));let added=0;
   ok.forEach(x=>{const cur=byId.get(x.id);if(!cur)added++;if(!cur||(x.updated||0)>=(cur.updated||0))byId.set(x.id,x)});
-  items=[...byId.values()];local.saveAll();render();syncLine();
+  items=[...byId.values()].map(i=>i.cat==="courses"?Object.assign({},i,{cat:"autre"}):i);local.saveAll();render();syncLine();
+  if(Array.isArray(j.courses)){const ids=new Set(courses.map(c=>c.id));j.courses.forEach(c=>{if(c&&c.id&&typeof c.t==="string"&&!ids.has(c.id))courses.push({id:String(c.id),t:String(c.t),done:!!c.done})});saveC();renderC()}
   toast(`${added} nouvelle${added>1?"s":""} entrée${added>1?"s":""} importée${added>1?"s":""}`,false);
  }catch(e){toast("Ce fichier n'est pas une sauvegarde TipTop",false)}
 }
@@ -315,9 +383,10 @@ $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeForm()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").classList.contains("on"))closeForm()});
 
 let tt;
-function toast(m,undo=true){$("#tundo").hidden=!undo;$("#tmsg").textContent=m;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),6000)}
+let tkind="i";
+function toast(m,undo=true,kind="i"){tkind=kind;$("#tundo").hidden=!undo;$("#tmsg").textContent=m;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),6000)}
 $("#tundo").addEventListener("click",async()=>{
- $("#toast").classList.remove("on");if(!lastDeleted)return;const it=lastDeleted;lastDeleted=null;
+ $("#toast").classList.remove("on");if(tkind==="c"){if(lastC){courses=lastC;lastC=null;saveC();renderC()}return}if(!lastDeleted)return;const it=lastDeleted;lastDeleted=null;
  items.unshift(it);render();try{await put(it)}catch(e){}
 });
 
