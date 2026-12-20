@@ -134,6 +134,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .tk .bd{padding:14px 16px 12px 16px;border-left:2px dashed var(--line);display:grid;gap:6px}
 .tk .cat{font-size:13px;font-weight:700;color:var(--c)}
 .tk h3{margin:0;font-size:19px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.tk .by{font-size:15px;font-weight:500;margin-top:-2px;padding-right:20px;overflow-wrap:anywhere}
 .tk .meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
 .tk p{margin:0;font-size:15px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stars{color:var(--cor);letter-spacing:1px;white-space:nowrap}
@@ -184,6 +185,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .acts button{height:48px;border-radius:999px;padding:0 20px;font-weight:700;border:1.5px solid var(--line);background:var(--card)}
 .acts .ok{background:var(--cob);color:#fff;border-color:var(--cob);flex:1}
 .acts .del{color:var(--cor);border-color:transparent;background:none}
+.xf[hidden]{display:none}
 .lnk{font-size:14px;overflow-wrap:anywhere;color:var(--cob)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:none;gap:10px;align-items:center;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
 .toast.on{display:flex}
@@ -197,6 +199,11 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
   <div class="two">
    <div class="f"><label for="fCat">Catégorie</label><select id="fCat"></select></div>
    <div class="f"><label for="fCity">Lieu / ville</label><input id="fCity" placeholder="Paris 7e"></div>
+  </div>
+  <div class="f xf" data-for="livre"><label for="fAuthor">Auteur</label><input id="fAuthor" placeholder="Albert Camus" autocomplete="off"></div>
+  <div class="two xf" data-for="film">
+   <div class="f"><label for="fDirector">Réalisateur</label><input id="fDirector" placeholder="Agnès Varda" autocomplete="off"></div>
+   <div class="f"><label for="fActors">Acteurs</label><input id="fActors" placeholder="Séparés par des virgules" autocomplete="off"></div>
   </div>
   <div class="f"><span class="lb">Statut</span><div class="seg" id="fStatus"></div></div>
   <div class="f"><span class="lb">Ma note</span><div class="rate" id="fRate"></div></div>
@@ -227,7 +234,7 @@ const STAT={envie:"À découvrir",adore:"Adoré",refaire:"À refaire"};
 const SAMPLE=[
  {title:"Musée de l'Orangerie",cat:"musee",city:"Paris 1er",status:"refaire",rating:5,notes:"Les Nymphéas le matin tôt, quasiment seul dans la salle."},
  {title:"Château de Chambord",cat:"chateau",city:"Loire",status:"envie",rating:0,notes:"Y aller au printemps, louer des vélos."},
- {title:"L'Étranger – Camus",cat:"livre",city:"",status:"envie",rating:0,who:"Conseillé par Marc"},
+ {title:"L'Étranger",author:"Albert Camus",cat:"livre",city:"",status:"envie",rating:0,who:"Conseillé par Marc"},
  {title:"Le Petit Cambodge",cat:"restau",city:"Paris 10e",status:"adore",rating:4,notes:"Prendre le bobun spécial."}];
 
 const $=s=>document.querySelector(s);
@@ -299,7 +306,7 @@ async function importData(f){
   const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.items;
   if(!Array.isArray(arr))throw 0;
   const ok=(arr||[]).filter(x=>x&&typeof x.title==="string"&&x.id).map(x=>({id:String(x.id),title:String(x.title),cat:CAT[x.cat]?x.cat:"autre",
-   city:String(x.city||""),status:STAT[x.status]?x.status:"envie",rating:Math.max(0,Math.min(5,+x.rating||0)),who:String(x.who||""),
+   city:String(x.city||""),status:STAT[x.status]?x.status:"envie",rating:Math.max(0,Math.min(5,+x.rating||0)),who:String(x.who||""),author:String(x.author||""),director:String(x.director||""),actors:String(x.actors||""),
    date:String(x.date||""),link:String(x.link||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
   const byId=new Map(items.map(i=>[i.id,i]));let added=0;
   ok.forEach(x=>{const cur=byId.get(x.id);if(!cur)added++;if(!cur||(x.updated||0)>=(cur.updated||0))byId.set(x.id,x)});
@@ -314,7 +321,7 @@ function filtered(){
  const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
  const qq=n(q);
  let r=items.filter(i=>(fStatus==="all"||i.status===fStatus)&&(fCat==="all"||i.cat===fCat)&&
-  (!qq||n([i.title,i.city,i.notes,i.who,CAT[i.cat]?.l].join(" ")).includes(qq)));
+  (!qq||n([i.title,i.city,i.notes,i.who,i.author,i.director,i.actors,CAT[i.cat]?.l].join(" ")).includes(qq)));
  const by={recent:(a,b)=>(b.updated||0)-(a.updated||0),note:(a,b)=>(b.rating||0)-(a.rating||0)||(b.updated||0)-(a.updated||0),
   az:(a,b)=>a.title.localeCompare(b.title,"fr"),ville:(a,b)=>(a.city||"~").localeCompare(b.city||"~","fr")||a.title.localeCompare(b.title,"fr")};
  return r.sort(by[sort]);
@@ -336,7 +343,7 @@ function render(){
   return}
  $("#list").innerHTML=r.map(i=>{const c=CAT[i.cat]||CAT.autre;
   return `<button class="tk" data-id="${esc(i.id)}" style="--c:${c.c}"><span class="st"></span><span class="bd">
-  <span class="cat">${esc(c.l)}</span><h3>${esc(i.title)}</h3>
+  <span class="cat">${esc(c.l)}</span><h3>${esc(i.title)}</h3>${i.author?`<span class="by">${esc(i.author)}</span>`:""}${i.director||i.actors?`<span class="by">${i.director?"de "+esc(i.director):""}${i.director&&i.actors?" · ":""}${i.actors?"avec "+esc(i.actors):""}</span>`:""}
   <span class="meta">${i.city?`<span>${esc(i.city)}</span>`:""}${i.rating?`<span class="stars" aria-label="${i.rating} sur 5">${stars(i.rating)}</span>`:""}${i.who?`<span>${esc(i.who)}</span>`:""}</span>
   ${i.notes?`<p>${esc(i.notes)}</p>`:""}</span><span class="stamp s-${esc(i.status)}">${esc(STAT[i.status]||"")}</span></button>`}).join("");
 }
@@ -348,11 +355,13 @@ function drawForm(){
  $("#fStatus").innerHTML=Object.entries(STAT).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${fs===k}">${l}</button>`).join("");
  $("#fRate").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=fr?"on":""}" aria-label="${n} étoile${n>1?"s":""}">★</button>`).join("");
 }
+function syncXF(){const c=$("#fCat").value;document.querySelectorAll(".xf").forEach(e=>e.hidden=e.dataset.for!==c)}
+$("#fCat").addEventListener("change",syncXF);
 function openForm(it){
  editing=it||null;const d=it||{cat:fCat!=="all"?fCat:"musee",status:fStatus!=="all"?fStatus:"envie"};
  $("#ptitle").textContent=it?"Modifier":"Nouvelle envie";
  $("#fTitle").value=d.title||"";$("#fCat").value=d.cat||"autre";$("#fCity").value=d.city||"";
- $("#fWho").value=d.who||"";$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
+ $("#fWho").value=d.who||"";$("#fAuthor").value=d.author||"";$("#fDirector").value=d.director||"";$("#fActors").value=d.actors||"";syncXF();$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
  fs=d.status||"envie";fr=d.rating||0;drawForm();linkPrev();
  $("#del").hidden=!it;$("#ov").classList.add("on");setTimeout(()=>$("#fTitle").focus(),50);
 }
@@ -368,6 +377,7 @@ $("#form").addEventListener("submit",async e=>{
  $("#fTitle").style.borderColor="";
  const it=Object.assign({},editing||{id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()},{
   title,cat:$("#fCat").value,city:$("#fCity").value.trim(),status:fs,rating:fr,who:$("#fWho").value.trim(),
+  author:$("#fCat").value==="livre"?$("#fAuthor").value.trim():"",director:$("#fCat").value==="film"?$("#fDirector").value.trim():"",actors:$("#fCat").value==="film"?$("#fActors").value.trim():"",
   date:$("#fDate").value,link:$("#fLink").value.trim(),notes:$("#fNotes").value.trim(),updated:Date.now()});
  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);
  closeForm();render();
