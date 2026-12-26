@@ -191,8 +191,17 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .acts .ok{background:var(--cob);color:#fff;border-color:var(--cob);flex:1}
 .acts .del{color:var(--cor);border-color:transparent;background:none}
 .xf[hidden]{display:none}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}.xgrid:empty{display:none}.xgrid .wide{grid-column:1/-1}
 .rf{display:grid;gap:14px}.f small{font-weight:400;color:var(--mute)}
 #fIngr{min-height:170px}#fSteps{min-height:150px}
+.panel[hidden]{display:none}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pgrid button{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:0;border-radius:14px;background:var(--card);box-shadow:0 1px 0 var(--line),inset 6px 0 0 var(--c);text-align:left;font-weight:700;font-size:16px;line-height:1.2;transition:transform .1s}
+.pgrid button:active{transform:scale(.97)}
+.pgrid i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);margin-left:4px}
+.back{justify-self:start;border:0;background:none;color:var(--cob);font-weight:700;padding:8px 0;min-height:44px;font-size:15px}
+:root[data-theme=dark] .back{color:#9fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .back{color:#9fb0ff}}
 .lnk{font-size:14px;overflow-wrap:anywhere;color:var(--cob)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:none;gap:10px;align-items:center;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
 .toast.on{display:flex}
@@ -200,14 +209,19 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 @media(max-width:600px){.two{grid-template-columns:1fr}.panel{padding:18px 16px 28px}}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+ <div class="panel pick" id="pick" hidden>
+  <div class="rhead"><h2 id="pickT">Que veux-tu noter ?</h2><button type="button" class="rx" id="pickX" aria-label="Fermer">×</button></div>
+  <div class="pgrid" id="pgrid"></div>
+ </div>
  <form class="panel" id="form" novalidate>
+  <button type="button" class="back" id="back" hidden>‹ Changer de catégorie</button>
   <h2 id="ptitle">Nouvelle envie</h2>
   <div class="f"><label for="fTitle">Nom</label><input id="fTitle" required placeholder="Ex. Musée Rodin, Le Comte de Monte-Cristo…"></div>
   <div class="two">
    <div class="f"><label for="fCat">Catégorie</label><select id="fCat"></select></div>
-   <div class="f"><label for="fCity">Lieu / ville</label><input id="fCity" placeholder="Paris 7e"></div>
+   <div class="f xf" data-for="musee chateau balade restau bar concert theatre autre"><label for="fCity" data-lb="city">Ville</label><input id="fCity" placeholder="Paris 7e"></div>
   </div>
-  <div class="f xf" data-for="place"><label for="fAddr">Adresse</label><input id="fAddr" placeholder="77 rue de Varenne, 75007 Paris" autocomplete="off"><a class="lnk" id="fAddrOpen" target="_blank" rel="noopener" hidden>Voir sur la carte</a></div>
+  <div class="f xf" data-for="musee chateau balade restau bar concert theatre"><label for="fAddr" data-lb="addr">Adresse</label><input id="fAddr" placeholder="77 rue de Varenne, 75007 Paris" autocomplete="off"><a class="lnk" id="fAddrOpen" target="_blank" rel="noopener" hidden>Voir sur la carte</a></div>
   <div class="xf rf" data-for="recette">
    <div class="two">
     <div class="f"><label for="fServes">Pour combien de personnes</label><input id="fServes" type="number" min="1" max="99" inputmode="numeric" value="4"></div>
@@ -221,11 +235,12 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
    <div class="f"><label for="fDirector">Réalisateur</label><input id="fDirector" placeholder="Agnès Varda" autocomplete="off"></div>
    <div class="f"><label for="fActors">Acteurs</label><input id="fActors" placeholder="Séparés par des virgules" autocomplete="off"></div>
   </div>
+  <div class="xgrid" id="xtra"></div>
   <div class="f"><span class="lb">Statut</span><div class="seg" id="fStatus"></div></div>
   <div class="f"><span class="lb">Ma note</span><div class="rate" id="fRate"></div></div>
-  <div class="two">
-   <div class="f"><label for="fWho">Avec qui / conseillé par</label><input id="fWho" placeholder="Julie, un collègue…"></div>
-   <div class="f"><label for="fDate">Date (visite, envie…)</label><input id="fDate" type="date"></div>
+  <div class="xgrid">
+   <div class="f xf" data-for="musee chateau balade restau bar concert theatre film livre brico autre"><label for="fWho" data-lb="who">Avec qui / conseillé par</label><input id="fWho" placeholder="Julie, un collègue…"></div>
+   <div class="f xf" data-for="musee chateau balade restau bar concert theatre film livre autre"><label for="fDate" data-lb="date">Date</label><input id="fDate" type="date"></div>
   </div>
   <div class="f"><label for="fLink" id="fLinkLb">Lien</label><input id="fLink" type="url" placeholder="https://"><a class="lnk" id="fLinkOpen" target="_blank" rel="noopener" hidden>Ouvrir le lien</a></div>
   <div class="f"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Ce qui m'a plu, quoi commander, quand y aller…"></textarea></div>
@@ -430,7 +445,7 @@ async function importData(f){
   if(!Array.isArray(arr))throw 0;
   const ok=(arr||[]).filter(x=>x&&typeof x.title==="string"&&x.id).map(x=>({id:String(x.id),title:String(x.title),cat:CAT[x.cat]?x.cat:"autre",
    city:String(x.city||""),status:STAT[x.status]?x.status:"envie",rating:Math.max(0,Math.min(5,+x.rating||0)),who:String(x.who||""),author:String(x.author||""),director:String(x.director||""),actors:String(x.actors||""),
-   date:String(x.date||""),link:String(x.link||""),address:String(x.address||""),serves:Math.max(0,Math.min(99,parseInt(x.serves)||0)),time:String(x.time||""),ingredients:String(x.ingredients||""),steps:String(x.steps||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
+   date:String(x.date||""),link:String(x.link||""),address:String(x.address||""),...Object.fromEntries(XKEYS.map(k=>[k,String(x[k]||"")])),serves:Math.max(0,Math.min(99,parseInt(x.serves)||0)),time:String(x.time||""),ingredients:String(x.ingredients||""),steps:String(x.steps||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
   const byId=new Map(items.map(i=>[i.id,i]));let added=0;
   ok.forEach(x=>{const cur=byId.get(x.id);if(!cur)added++;if(!cur||(x.updated||0)>=(cur.updated||0))byId.set(x.id,x)});
   items=[...byId.values()].map(i=>i.cat==="courses"?Object.assign({},i,{cat:"autre"}):i);local.saveAll();render();syncLine();
@@ -444,7 +459,7 @@ function filtered(){
  const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
  const qq=n(q);
  let r=items.filter(i=>(fStatus==="all"||i.status===fStatus)&&(fCat==="all"||i.cat===fCat)&&
-  (!qq||n([i.title,i.city,i.address,i.ingredients,i.notes,i.who,i.author,i.director,i.actors,CAT[i.cat]?.l].join(" ")).includes(qq)));
+  (!qq||n([i.title,i.city,i.address,i.ingredients,...XKEYS.map(k=>i[k]),i.notes,i.who,i.author,i.director,i.actors,CAT[i.cat]?.l].join(" ")).includes(qq)));
  const by={recent:(a,b)=>(b.updated||0)-(a.updated||0),note:(a,b)=>(b.rating||0)-(a.rating||0)||(b.updated||0)-(a.updated||0),
   az:(a,b)=>a.title.localeCompare(b.title,"fr"),ville:(a,b)=>(a.city||"~").localeCompare(b.city||"~","fr")||a.title.localeCompare(b.title,"fr")};
  return r.sort(by[sort]);
@@ -468,7 +483,7 @@ function render(){
   const w=webUrl(i.link),pl=PLACE.has(i.cat);
   return `<div class="tk" role="button" tabindex="0" data-id="${esc(i.id)}" style="--c:${c.c}"><span class="st"></span><span class="bd">
   <span class="cat">${esc(c.l)}</span><h3>${esc(i.title)}</h3>${i.author?`<span class="by">${esc(i.author)}</span>`:""}${i.director||i.actors?`<span class="by">${i.director?"de "+esc(i.director):""}${i.director&&i.actors?" · ":""}${i.actors?"avec "+esc(i.actors):""}</span>`:""}
-  <span class="meta">${i.cat==="recette"?`${i.serves?`<span>${i.serves} pers.</span>`:""}${i.time?`<span>${esc(i.time)}</span>`:""}${i.ingredients?`<span>${lines(i.ingredients).length} ingrédients</span>`:""}`:""}${i.city?`<span>${esc(i.city)}</span>`:""}${i.rating?`<span class="stars" aria-label="${i.rating} sur 5">${stars(i.rating)}</span>`:""}${i.who?`<span>${esc(i.who)}</span>`:""}</span>
+  ${xline(i)?`<span class="by">${esc(xline(i))}</span>`:""}<span class="meta">${i.cat==="recette"?`${i.serves?`<span>${i.serves} pers.</span>`:""}${i.time?`<span>${esc(i.time)}</span>`:""}${i.ingredients?`<span>${lines(i.ingredients).length} ingrédients</span>`:""}`:""}${i.city?`<span>${esc(i.city)}</span>`:""}${i.rating?`<span class="stars" aria-label="${i.rating} sur 5">${stars(i.rating)}</span>`:""}${i.who?`<span>${esc(i.who)}</span>`:""}</span>
   ${i.address?`<span class="ad">${esc(i.address)}</span>`:""}${i.notes?`<p>${esc(i.notes)}</p>`:""}
   ${(pl&&(i.address||i.city))||w?`<span class="go">${pl&&(i.address||i.city)?`<a href="${esc(mapsUrl(i.address,i.city,i.title))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 8 1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg>Y aller</a>`:""}${w?`<a href="${esc(w)}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>${pl?"Site web":"Lien"}</a>`:""}</span>`:""}</span><span class="stamp s-${esc(i.status)}">${esc(STAT[i.status]||"")}</span></div>`}).join("");
 }
@@ -480,20 +495,68 @@ function drawForm(){
  $("#fStatus").innerHTML=Object.entries(STAT).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${fs===k}">${l}</button>`).join("");
  $("#fRate").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=fr?"on":""}" aria-label="${n} étoile${n>1?"s":""}">★</button>`).join("");
 }
-const PLACE=new Set(["restau","musee","chateau","balade","bar"]);
+const PLACE=new Set(["restau","musee","chateau","balade","bar","concert","theatre"]);
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function mapsUrl(addr,city,title){const q=[addr,city].filter(Boolean).join(", ")||[title,city].filter(Boolean).join(", ");
  return IOS?"https://maps.apple.com/?q="+encodeURIComponent(q):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
 function webUrl(v){v=String(v||"").trim();if(!v)return "";if(/^https?:\/\//i.test(v))return v;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v))return "https://"+v;return ""}
-function syncXF(){const c=$("#fCat").value;document.querySelectorAll(".xf").forEach(e=>e.hidden=!(e.dataset.for===c||(e.dataset.for==="place"&&PLACE.has(c))));
- $("#fLinkLb").textContent=PLACE.has(c)?"Site web":"Lien";addrPrev()}
+const EXTRA={
+ musee:[["expo","Exposition à voir","Ex. Monet, les Nymphéas"],["until","Jusqu'au","","date"],["hours","Horaires / tarif","Fermé le mardi, 12 €"]],
+ chateau:[["era","Époque","Renaissance, XVIIe…"],["hours","Horaires / tarif","Ouvert d'avril à octobre"]],
+ balade:[["dist","Distance / durée","8 km, 3 h"],["level","Difficulté","","Facile|Moyenne|Difficile"],["season","Meilleure saison","Printemps"]],
+ restau:[["cuisine","Type de cuisine","Italien, bistrot…"],["price","Prix","","€|€€|€€€|€€€€"],["order","À commander","Le tiramisu maison"]],
+ bar:[["vibe","Ambiance","Cocktails, dansant, terrasse…"],["order","À commander","Le spritz"]],
+ concert:[["artist","Artiste / groupe","Orelsan"],["venue","Salle","L'Olympia"]],
+ theatre:[["venue","Salle","Théâtre de la Ville"],["staging","Auteur / mise en scène","Molière, mis en scène par…"],["cast","Avec","Les comédiens"]],
+ film:[["year","Année","1962"],["watch","Où le voir","Cinéma, Netflix, Arte…"]],
+ livre:[["genre","Genre","Roman, BD, essai…"],["lent","Prêté / emprunté à","Prêté à Sophie"]],
+ brico:[["tools","Matériel nécessaire","Perceuse, chevilles de 6…","area"],["shop","Où acheter","Leroy Merlin"],["cost","Budget","50 €"]]};
+const XKEYS=[...new Set(Object.values(EXTRA).flat().map(f=>f[0]))];
+const LBL={
+ city:{balade:"Région / ville",chateau:"Région / ville"},
+ addr:{balade:"Point de départ",concert:"Adresse de la salle",theatre:"Adresse de la salle"},
+ who:{livre:"Conseillé par",film:"Conseillé par",brico:"Pour qui / avec qui"},
+ date:{concert:"Date du concert",theatre:"Date de la représentation",film:"Vu le",livre:"Lu le",musee:"Date de visite",chateau:"Date de visite",balade:"Date de la balade",restau:"Date"},
+ link:{musee:"Site web",chateau:"Site web",balade:"Tracé / site web",restau:"Site web",bar:"Site web",concert:"Billetterie",theatre:"Billetterie",recette:"Source (lien)",brico:"Tuto (lien)",film:"Bande-annonce / fiche"},
+ title:{musee:"Musée d'Orsay",chateau:"Château de Chenonceau",balade:"Sentier des douaniers",restau:"Le Train Bleu",recette:"Tarte aux pommes",bar:"Le Perchoir",concert:"Orelsan en tournée",theatre:"Le Malade imaginaire",film:"Cléo de 5 à 7",livre:"Bonjour tristesse",brico:"Étagère du salon",autre:"Ce que tu veux retenir"},
+ notes:{restau:"Ce qui m'a plu, quand réserver…",recette:"Astuces, variantes…",brico:"Mesures, étapes, idées…",livre:"Ce que j'en ai pensé, citations…",film:"Ce que j'en ai pensé…"}};
+const DEF={city:"Ville",addr:"Adresse",who:"Avec qui / conseillé par",date:"Date",link:"Lien",notes:"Ce qui m'a plu, quoi commander, quand y aller…"};
+function drawExtra(c,d){
+ $("#xtra").innerHTML=(EXTRA[c]||[]).map(([k,l,ph,t])=>{const id="x_"+k,v=esc(d[k]||"");
+  const inp=t==="date"?`<input id="${id}" data-x="${k}" type="date" value="${v}">`:
+   t==="area"?`<textarea id="${id}" data-x="${k}" placeholder="${esc(ph)}">${v}</textarea>`:
+   t&&t.includes("|")?`<select id="${id}" data-x="${k}"><option value="">—</option>${t.split("|").map(o=>`<option ${d[k]===o?"selected":""}>${o}</option>`).join("")}</select>`:
+   `<input id="${id}" data-x="${k}" placeholder="${esc(ph)}" value="${v}" autocomplete="off">`;
+  return `<div class="f${t==="area"?" wide":""}"><label for="${id}">${l}</label>${inp}</div>`}).join("");
+}
+function xline(i){const f=k=>i[k]||"";const dt=v=>v?new Date(v+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
+ const j=(...a)=>a.filter(Boolean).join(" · ");
+ switch(i.cat){case"musee":return j(f("expo"),i.until?"jusqu'au "+dt(i.until):"");case"chateau":return f("era");
+ case"balade":return j(f("dist"),f("level"));case"restau":return j(f("cuisine"),f("price"));case"bar":return f("vibe");
+ case"concert":return j(f("artist"),f("venue"),dt(i.date));case"theatre":return j(f("venue"),dt(i.date));
+ case"film":return j(f("year"),f("watch"));case"livre":return j(f("genre"),f("lent"));case"brico":return j(f("cost"),f("shop"));default:return""}}
+const vis=sel=>!$(sel).closest(".xf").hidden;
+function syncXF(keep){const c=$("#fCat").value;
+ document.querySelectorAll(".xf").forEach(e=>e.hidden=!e.dataset.for.split(" ").includes(c));
+ document.querySelectorAll("[data-lb]").forEach(e=>e.textContent=(LBL[e.dataset.lb]||{})[c]||DEF[e.dataset.lb]);
+ $("#fLinkLb").textContent=LBL.link[c]||DEF.link;
+ $("#fTitle").placeholder=LBL.title[c]||LBL.title.autre;$("#fNotes").placeholder=LBL.notes[c]||DEF.notes;
+ const cur={};document.querySelectorAll("#xtra [data-x]").forEach(e=>cur[e.dataset.x]=e.value);
+ drawExtra(c,Object.assign({},keep||{},cur));addrPrev()}
 function addrPrev(){const v=$("#fAddr").value.trim(),a=$("#fAddrOpen");if(v){a.href=mapsUrl(v,$("#fCity").value.trim());a.hidden=false}else a.hidden=true}
-$("#fCat").addEventListener("change",syncXF);
-function openForm(it){
- editing=it||null;const d=it||{cat:fCat!=="all"?fCat:"musee",status:fStatus!=="all"?fStatus:"envie"};
- $("#ptitle").textContent=it?"Modifier":"Nouvelle envie";
+$("#fCat").addEventListener("change",()=>syncXF());
+$("#pgrid").innerHTML=CATS.map(([k,l,c])=>`<button type="button" data-k="${k}" style="--c:${c}"><i></i>${l}</button>`).join("");
+function openPick(){$("#form").hidden=true;$("#pick").hidden=false;$("#ov").setAttribute("aria-labelledby","pickT");$("#ov").classList.add("on");setTimeout(()=>$("#pgrid button").focus(),50)}
+$("#pgrid").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)openForm(null,b.dataset.k)});
+$("#pickX").addEventListener("click",closeForm);
+$("#back").addEventListener("click",openPick);
+function openForm(it,cat){
+ $("#pick").hidden=true;$("#form").hidden=false;$("#ov").setAttribute("aria-labelledby","ptitle");$("#form").scrollTop=0;
+ editing=it||null;const d=it||{cat:cat||"autre",status:fStatus!=="all"?fStatus:"envie"};
+ $("#ptitle").textContent=it?"Modifier":(d.cat==="recette"?"Nouvelle recette":"Nouveau : "+(CAT[d.cat]||CAT.autre).l.toLowerCase());
+ $("#back").hidden=!!it;
  $("#fTitle").value=d.title||"";$("#fCat").value=d.cat||"autre";$("#fCity").value=d.city||"";
- $("#fWho").value=d.who||"";$("#fAddr").value=d.address||"";$("#fAuthor").value=d.author||"";$("#fDirector").value=d.director||"";$("#fActors").value=d.actors||"";$("#fServes").value=d.serves||4;$("#fTime").value=d.time||"";$("#fIngr").value=d.ingredients||"";$("#fSteps").value=d.steps||"";syncXF();$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
+ $("#fWho").value=d.who||"";$("#fAddr").value=d.address||"";$("#fAuthor").value=d.author||"";$("#fDirector").value=d.director||"";$("#fActors").value=d.actors||"";$("#fServes").value=d.serves||4;$("#fTime").value=d.time||"";$("#fIngr").value=d.ingredients||"";$("#fSteps").value=d.steps||"";$("#xtra").innerHTML="";syncXF(d);$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
  fs=d.status||"envie";fr=d.rating||0;drawForm();linkPrev();
  $("#del").hidden=!it;$("#ov").classList.add("on");setTimeout(()=>$("#fTitle").focus(),50);
 }
@@ -509,9 +572,9 @@ $("#form").addEventListener("submit",async e=>{
  if(!title){$("#fTitle").focus();$("#fTitle").style.borderColor="var(--cor)";return}
  $("#fTitle").style.borderColor="";
  const it=Object.assign({},editing||{id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()},{
-  title,cat:$("#fCat").value,city:$("#fCity").value.trim(),status:fs,rating:fr,who:$("#fWho").value.trim(),
+  title,cat:$("#fCat").value,city:vis("#fCity")?$("#fCity").value.trim():"",status:fs,rating:fr,who:vis("#fWho")?$("#fWho").value.trim():"",
   author:$("#fCat").value==="livre"?$("#fAuthor").value.trim():"",director:$("#fCat").value==="film"?$("#fDirector").value.trim():"",actors:$("#fCat").value==="film"?$("#fActors").value.trim():"",
-  date:$("#fDate").value,link:webUrl($("#fLink").value)||$("#fLink").value.trim(),address:PLACE.has($("#fCat").value)?$("#fAddr").value.trim():"",...($("#fCat").value==="recette"?{serves:Math.max(1,Math.min(99,parseInt($("#fServes").value)||4)),time:$("#fTime").value.trim(),ingredients:$("#fIngr").value.trim(),steps:$("#fSteps").value.trim()}:{serves:0,time:"",ingredients:"",steps:""}),notes:$("#fNotes").value.trim(),updated:Date.now()});
+  date:vis("#fDate")?$("#fDate").value:"",link:webUrl($("#fLink").value)||$("#fLink").value.trim(),address:!$("#fAddr").closest(".xf").hidden?$("#fAddr").value.trim():"",...Object.fromEntries(XKEYS.map(k=>[k,($("#xtra [data-x=\""+k+"\"]")||{value:""}).value.trim()])),...($("#fCat").value==="recette"?{serves:Math.max(1,Math.min(99,parseInt($("#fServes").value)||4)),time:$("#fTime").value.trim(),ingredients:$("#fIngr").value.trim(),steps:$("#fSteps").value.trim()}:{serves:0,time:"",ingredients:"",steps:""}),notes:$("#fNotes").value.trim(),updated:Date.now()});
  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);
  closeForm();render();
  try{await put(it)}catch(err){setSync("Échec de l'enregistrement, réessaie.")}
@@ -534,7 +597,7 @@ $("#tundo").addEventListener("click",async()=>{
 });
 
 /* ---- filtres ---- */
-$("#addBtn").addEventListener("click",()=>openForm());
+$("#addBtn").addEventListener("click",openPick);
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){fStatus=b.dataset.s;render()}});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){fCat=b.dataset.c;render()}});
 $("#q").addEventListener("input",e=>{q=e.target.value;render()});
