@@ -155,6 +155,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .empty h2{color:var(--ink);font-size:22px;margin:0 0 6px}
 .empty button{margin-top:16px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;height:44px;padding:0 18px;font-weight:700}
 .foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ver{margin:0;width:100%;font-size:12px;color:var(--mute);opacity:.7;order:3}
 .sync{margin:0;font-size:14px;color:var(--mute)}
 .bk{display:flex;flex-wrap:wrap;gap:8px}
 .bk button,.imp{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer}
@@ -165,6 +166,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
  <div class="list" id="list"></div>
  <footer class="foot">
   <p class="sync" id="sync">Chargement…</p>
+  <p class="ver">Version du 26 décembre (Wikipédia)</p>
   <div class="bk"><button id="expBtn" type="button">Sauvegarder mes données</button><label class="imp">Restaurer une sauvegarde<input id="impIn" type="file" accept="application/json,.json"></label></div>
  </footer>
 </main>
@@ -665,7 +667,14 @@ $("#list").addEventListener("click",async e=>{
 
 $("#expBtn").addEventListener("click",exportData);
 $("#impIn").addEventListener("change",e=>{const f=e.target.files[0];if(f)importData(f);e.target.value=""});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded&&!$("#ov").classList.contains("on")&&!$("#rv").classList.contains("on")){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+  reg.update().catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+ }).catch(()=>{});
+}
 initStore();
 }
 </script>
