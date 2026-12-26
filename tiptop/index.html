@@ -202,6 +202,13 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .back{justify-self:start;border:0;background:none;color:var(--cob);font-weight:700;padding:8px 0;min-height:44px;font-size:15px}
 :root[data-theme=dark] .back{color:#9fb0ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .back{color:#9fb0ff}}
+.wk[hidden]{display:none}
+.wk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:2px}
+.wk a{color:var(--cob);font-weight:700;overflow-wrap:anywhere;text-decoration:none}
+:root[data-theme=dark] .wk a{color:#9fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wk a{color:#9fb0ff}}
+.wk button,.wkon{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;text-decoration:underline;padding:6px 2px;min-height:32px}
+.wkon{justify-self:start}
 .lnk{font-size:14px;overflow-wrap:anywhere;color:var(--cob)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:none;gap:10px;align-items:center;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
 .toast.on{display:flex}
@@ -216,7 +223,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
  <form class="panel" id="form" novalidate>
   <button type="button" class="back" id="back" hidden>‹ Changer de catégorie</button>
   <h2 id="ptitle">Nouvelle envie</h2>
-  <div class="f"><label for="fTitle">Nom</label><input id="fTitle" required placeholder="Ex. Musée Rodin, Le Comte de Monte-Cristo…"></div>
+  <div class="f"><label for="fTitle">Nom</label><input id="fTitle" required placeholder="Ex. Musée Rodin, Le Comte de Monte-Cristo…" autocomplete="off"><div class="wk" id="wk" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="9" y="13" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="currentColor">W</text></svg><a id="wkA" target="_blank" rel="noopener"></a><span id="wkS"></span><button type="button" id="wkNext">Autre</button><button type="button" id="wkOff" aria-label="Retirer le lien Wikipédia">Retirer</button></div><button type="button" class="wkon" id="wkOn" hidden>+ Chercher sur Wikipédia</button></div>
   <div class="two">
    <div class="f"><label for="fCat">Catégorie</label><select id="fCat"></select></div>
    <div class="f xf" data-for="musee chateau balade restau bar concert theatre autre"><label for="fCity" data-lb="city">Ville</label><input id="fCity" placeholder="Paris 7e"></div>
@@ -256,6 +263,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
 .rhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .rhead h2{overflow-wrap:anywhere}
 .rx{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:22px}
+.rtop{display:flex;gap:8px;margin-top:-6px}.rtop button{min-height:40px;border-radius:999px;padding:0 16px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--card)}.rtop .rdel{color:var(--cor);border-color:transparent;background:none}
 .rmeta{color:var(--mute);font-size:15px;margin-top:-8px}
 .serv{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
 .serv button{width:48px;height:48px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:26px;font-weight:700;line-height:1}
@@ -284,6 +292,7 @@ h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;lett
  <div class="panel">
   <div class="rhead"><h2 id="rTitle"></h2><button class="rx" id="rClose" aria-label="Fermer">×</button></div>
   <div class="rmeta" id="rMeta"></div>
+  <div class="rtop"><button type="button" id="rEdit2">Modifier</button><button type="button" class="rdel" id="rDel">Supprimer</button></div>
   <div class="serv"><button id="rMinus" aria-label="Une personne de moins">−</button><output id="rServ" aria-live="polite"></output><span id="rServLb">personnes</span><button class="rs" id="rReset" hidden>Revenir à <span id="rBase"></span></button><button id="rPlus" aria-label="Une personne de plus">+</button></div>
   <h3>Ingrédients</h3>
   <ul class="ing" id="rIng"></ul>
@@ -419,6 +428,8 @@ $("#rClose").addEventListener("click",closeRecipe);
 $("#rv").addEventListener("click",e=>{if(e.target.id==="rv")closeRecipe()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#rv").classList.contains("on"))closeRecipe()});
 $("#rEdit").addEventListener("click",()=>{const it=rItem;closeRecipe();openForm(it)});
+$("#rEdit2").addEventListener("click",()=>{const it=rItem;closeRecipe();openForm(it)});
+$("#rDel").addEventListener("click",()=>{const it=rItem;closeRecipe();if(it)removeItem(it)});
 $("#rShop").addEventListener("click",()=>{
  const k=rServ/(rItem.serves||4);const now=Date.now().toString(36);
  const add=lines(rItem.ingredients).map((l,n)=>{const s=scaleLine(l,k);return {id:"c"+now+n+Math.random().toString(36).slice(2,5),t:(s.q?s.q+" ":"")+s.t.trim(),done:false}});
@@ -445,7 +456,7 @@ async function importData(f){
   if(!Array.isArray(arr))throw 0;
   const ok=(arr||[]).filter(x=>x&&typeof x.title==="string"&&x.id).map(x=>({id:String(x.id),title:String(x.title),cat:CAT[x.cat]?x.cat:"autre",
    city:String(x.city||""),status:STAT[x.status]?x.status:"envie",rating:Math.max(0,Math.min(5,+x.rating||0)),who:String(x.who||""),author:String(x.author||""),director:String(x.director||""),actors:String(x.actors||""),
-   date:String(x.date||""),link:String(x.link||""),address:String(x.address||""),...Object.fromEntries(XKEYS.map(k=>[k,String(x[k]||"")])),serves:Math.max(0,Math.min(99,parseInt(x.serves)||0)),time:String(x.time||""),ingredients:String(x.ingredients||""),steps:String(x.steps||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
+   date:String(x.date||""),link:String(x.link||""),wiki:/^https:\/\/fr\.wikipedia\.org\//.test(x.wiki||"")||x.wiki==="-"?x.wiki:"",address:String(x.address||""),...Object.fromEntries(XKEYS.map(k=>[k,String(x[k]||"")])),serves:Math.max(0,Math.min(99,parseInt(x.serves)||0)),time:String(x.time||""),ingredients:String(x.ingredients||""),steps:String(x.steps||""),notes:String(x.notes||""),created:+x.created||Date.now(),updated:+x.updated||Date.now()}));
   const byId=new Map(items.map(i=>[i.id,i]));let added=0;
   ok.forEach(x=>{const cur=byId.get(x.id);if(!cur)added++;if(!cur||(x.updated||0)>=(cur.updated||0))byId.set(x.id,x)});
   items=[...byId.values()].map(i=>i.cat==="courses"?Object.assign({},i,{cat:"autre"}):i);local.saveAll();render();syncLine();
@@ -480,12 +491,12 @@ function render(){
   `<h2>Ton carnet est vide</h2><p>Note ton prochain musée, un livre conseillé, le resto où retourner…</p><button data-sample>Ajouter quelques exemples</button>`)+`</div>`;
   return}
  $("#list").innerHTML=r.map(i=>{const c=CAT[i.cat]||CAT.autre;
-  const w=webUrl(i.link),pl=PLACE.has(i.cat);
+  const w=webUrl(i.link),pl=PLACE.has(i.cat),wk=/^https:\/\/fr\.wikipedia\.org\//.test(i.wiki||"")?i.wiki:"";
   return `<div class="tk" role="button" tabindex="0" data-id="${esc(i.id)}" style="--c:${c.c}"><span class="st"></span><span class="bd">
   <span class="cat">${esc(c.l)}</span><h3>${esc(i.title)}</h3>${i.author?`<span class="by">${esc(i.author)}</span>`:""}${i.director||i.actors?`<span class="by">${i.director?"de "+esc(i.director):""}${i.director&&i.actors?" · ":""}${i.actors?"avec "+esc(i.actors):""}</span>`:""}
   ${xline(i)?`<span class="by">${esc(xline(i))}</span>`:""}<span class="meta">${i.cat==="recette"?`${i.serves?`<span>${i.serves} pers.</span>`:""}${i.time?`<span>${esc(i.time)}</span>`:""}${i.ingredients?`<span>${lines(i.ingredients).length} ingrédients</span>`:""}`:""}${i.city?`<span>${esc(i.city)}</span>`:""}${i.rating?`<span class="stars" aria-label="${i.rating} sur 5">${stars(i.rating)}</span>`:""}${i.who?`<span>${esc(i.who)}</span>`:""}</span>
   ${i.address?`<span class="ad">${esc(i.address)}</span>`:""}${i.notes?`<p>${esc(i.notes)}</p>`:""}
-  ${(pl&&(i.address||i.city))||w?`<span class="go">${pl&&(i.address||i.city)?`<a href="${esc(mapsUrl(i.address,i.city,i.title))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 8 1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg>Y aller</a>`:""}${w?`<a href="${esc(w)}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>${pl?"Site web":"Lien"}</a>`:""}</span>`:""}</span><span class="stamp s-${esc(i.status)}">${esc(STAT[i.status]||"")}</span></div>`}).join("");
+  ${(pl&&(i.address||i.city))||w||wk?`<span class="go">${pl&&(i.address||i.city)?`<a href="${esc(mapsUrl(i.address,i.city,i.title))}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 8 1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/></svg>Y aller</a>`:""}${w?`<a href="${esc(w)}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>${pl?"Site web":"Lien"}</a>`:""}${wk?`<a href="${esc(wk)}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="9" y="13" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="currentColor">W</text></svg>Wikipédia</a>`:""}</span>`:""}</span><span class="stamp s-${esc(i.status)}">${esc(STAT[i.status]||"")}</span></div>`}).join("");
 }
 
 /* ---- fiche ---- */
@@ -550,17 +561,52 @@ function openPick(){$("#form").hidden=true;$("#pick").hidden=false;$("#ov").setA
 $("#pgrid").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)openForm(null,b.dataset.k)});
 $("#pickX").addEventListener("click",closeForm);
 $("#back").addEventListener("click",openPick);
+/* ---- Wikipédia ---- */
+const WIKI=new Set(["musee","chateau","balade","concert","theatre","film","livre"]);
+let wiki="",wRes=[],wIdx=0,wOff=false,wTimer=null,wSeq=0;
+const wUrl=t=>"https://fr.wikipedia.org/wiki/"+encodeURIComponent(t.replace(/ /g,"_"));
+const wSearchUrl=q=>"https://fr.wikipedia.org/w/index.php?search="+encodeURIComponent(q);
+function wQuery(){const c=$("#fCat").value,t=$("#fTitle").value.trim(),x=k=>($("#x_"+k)||{value:""}).value.trim();
+ if(!t)return "";
+ switch(c){case"livre":return [t,$("#fAuthor").value.trim()].filter(Boolean).join(" ");
+  case"film":return [t,$("#fDirector").value.trim()||"film"].join(" ");
+  case"concert":return x("artist")||t;case"theatre":return [t,x("staging")||"pièce"].join(" ");
+  default:return t}}
+function wDraw(){const c=$("#fCat").value,on=WIKI.has(c);
+ $("#wk").hidden=!on||!wiki;$("#wkOn").hidden=!on||!!wiki||!$("#fTitle").value.trim();
+ if(wiki){const a=$("#wkA");a.href=wiki;const m=wiki.match(/\/wiki\/(.+)$/);
+  a.textContent=m?decodeURIComponent(m[1]).replace(/_/g," "):"Recherche Wikipédia";
+  $("#wkS").textContent=wRes.length>1?`(${wIdx+1}/${wRes.length})`:"";$("#wkNext").hidden=wRes.length<2}}
+async function wFind(){
+ const q=wQuery();if(!q||!WIKI.has($("#fCat").value)){wiki="";wRes=[];wDraw();return}
+ const seq=++wSeq;
+ try{
+  const r=await fetch("https://fr.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&origin=*&srsearch="+encodeURIComponent(q));
+  const j=await r.json();if(seq!==wSeq)return;
+  wRes=((j.query||{}).search||[]).map(x=>x.title).filter(Boolean);wIdx=0;
+  wiki=wRes.length?wUrl(wRes[0]):"";
+ }catch(e){if(seq!==wSeq)return;wRes=[];wiki=wSearchUrl(q)}
+ wDraw();
+}
+function wSchedule(){if(wOff)return;clearTimeout(wTimer);wTimer=setTimeout(wFind,700)}
+$("#fTitle").addEventListener("input",()=>{wSchedule();wDraw()});
+["#fAuthor","#fDirector"].forEach(id=>$(id).addEventListener("input",wSchedule));
+$("#xtra").addEventListener("input",e=>{if(e.target.id==="x_artist"||e.target.id==="x_staging")wSchedule()});
+$("#fCat").addEventListener("change",()=>{if(!wOff)wFind();else wDraw()});
+$("#wkNext").addEventListener("click",()=>{if(wRes.length>1){wIdx=(wIdx+1)%wRes.length;wiki=wUrl(wRes[wIdx]);wDraw()}});
+$("#wkOff").addEventListener("click",()=>{wOff=true;wiki="";wRes=[];clearTimeout(wTimer);wDraw()});
+$("#wkOn").addEventListener("click",()=>{wOff=false;wFind()});
 function openForm(it,cat){
  $("#pick").hidden=true;$("#form").hidden=false;$("#ov").setAttribute("aria-labelledby","ptitle");$("#form").scrollTop=0;
  editing=it||null;const d=it||{cat:cat||"autre",status:fStatus!=="all"?fStatus:"envie"};
  $("#ptitle").textContent=it?"Modifier":(d.cat==="recette"?"Nouvelle recette":"Nouveau : "+(CAT[d.cat]||CAT.autre).l.toLowerCase());
  $("#back").hidden=!!it;
- $("#fTitle").value=d.title||"";$("#fCat").value=d.cat||"autre";$("#fCity").value=d.city||"";
- $("#fWho").value=d.who||"";$("#fAddr").value=d.address||"";$("#fAuthor").value=d.author||"";$("#fDirector").value=d.director||"";$("#fActors").value=d.actors||"";$("#fServes").value=d.serves||4;$("#fTime").value=d.time||"";$("#fIngr").value=d.ingredients||"";$("#fSteps").value=d.steps||"";$("#xtra").innerHTML="";syncXF(d);$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
+ $("#fTitle").value=d.title||"";wiki=d.wiki&&d.wiki!=="-"?d.wiki:"";wRes=[];wOff=d.wiki==="-";clearTimeout(wTimer);wSeq++;$("#fCat").value=d.cat||"autre";$("#fCity").value=d.city||"";
+ $("#fWho").value=d.who||"";$("#fAddr").value=d.address||"";$("#fAuthor").value=d.author||"";$("#fDirector").value=d.director||"";$("#fActors").value=d.actors||"";$("#fServes").value=d.serves||4;$("#fTime").value=d.time||"";$("#fIngr").value=d.ingredients||"";$("#fSteps").value=d.steps||"";$("#xtra").innerHTML="";syncXF(d);wDraw();if(it&&!wiki&&!wOff&&WIKI.has(d.cat))wFind();$("#fDate").value=d.date||"";$("#fLink").value=d.link||"";$("#fNotes").value=d.notes||"";
  fs=d.status||"envie";fr=d.rating||0;drawForm();linkPrev();
  $("#del").hidden=!it;$("#ov").classList.add("on");setTimeout(()=>$("#fTitle").focus(),50);
 }
-function closeForm(){$("#ov").classList.remove("on");editing=null}
+function closeForm(){clearTimeout(wTimer);wSeq++;$("#ov").classList.remove("on");editing=null}
 function linkPrev(){const v=webUrl($("#fLink").value),a=$("#fLinkOpen");if(v){a.href=v;a.hidden=false}else a.hidden=true}
 
 $("#fStatus").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){fs=b.dataset.v;drawForm()}});
@@ -574,11 +620,14 @@ $("#form").addEventListener("submit",async e=>{
  const it=Object.assign({},editing||{id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()},{
   title,cat:$("#fCat").value,city:vis("#fCity")?$("#fCity").value.trim():"",status:fs,rating:fr,who:vis("#fWho")?$("#fWho").value.trim():"",
   author:$("#fCat").value==="livre"?$("#fAuthor").value.trim():"",director:$("#fCat").value==="film"?$("#fDirector").value.trim():"",actors:$("#fCat").value==="film"?$("#fActors").value.trim():"",
-  date:vis("#fDate")?$("#fDate").value:"",link:webUrl($("#fLink").value)||$("#fLink").value.trim(),address:!$("#fAddr").closest(".xf").hidden?$("#fAddr").value.trim():"",...Object.fromEntries(XKEYS.map(k=>[k,($("#xtra [data-x=\""+k+"\"]")||{value:""}).value.trim()])),...($("#fCat").value==="recette"?{serves:Math.max(1,Math.min(99,parseInt($("#fServes").value)||4)),time:$("#fTime").value.trim(),ingredients:$("#fIngr").value.trim(),steps:$("#fSteps").value.trim()}:{serves:0,time:"",ingredients:"",steps:""}),notes:$("#fNotes").value.trim(),updated:Date.now()});
+  date:vis("#fDate")?$("#fDate").value:"",link:webUrl($("#fLink").value)||$("#fLink").value.trim(),wiki:WIKI.has($("#fCat").value)?(wOff?"-":wiki):"",address:!$("#fAddr").closest(".xf").hidden?$("#fAddr").value.trim():"",...Object.fromEntries(XKEYS.map(k=>[k,($("#xtra [data-x=\""+k+"\"]")||{value:""}).value.trim()])),...($("#fCat").value==="recette"?{serves:Math.max(1,Math.min(99,parseInt($("#fServes").value)||4)),time:$("#fTime").value.trim(),ingredients:$("#fIngr").value.trim(),steps:$("#fSteps").value.trim()}:{serves:0,time:"",ingredients:"",steps:""}),notes:$("#fNotes").value.trim(),updated:Date.now()});
  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);
  closeForm();render();
  try{await put(it)}catch(err){setSync("Échec de l'enregistrement, réessaie.")}
 });
+async function removeItem(it){items=items.filter(x=>x.id!==it.id);lastDeleted=it;render();
+ try{await drop(it.id)}catch(e){}
+ toast(`« ${it.title} » supprimé`)}
 $("#del").addEventListener("click",async()=>{
  if(!editing)return;const it=editing;items=items.filter(x=>x.id!==it.id);lastDeleted=it;closeForm();render();
  try{await drop(it.id)}catch(e){}
